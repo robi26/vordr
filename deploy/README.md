@@ -378,6 +378,9 @@ these files: install, reboot, configuration backup, an address or credentials, a
 image installs. What the files give and what they do not: design
 [proxy agent](../design/proxy-agent.md#41-agentyaml-of-an-instance).
 
+After a DSM update without a reboot the instance may report `device_format_unknown` with "replaced on the device since
+the container started". `docker compose restart agent`, in the project's folder, mounts the new version file.
+
 ## Signing agent releases
 
 Agents update themselves only with a release signed by the operator key from their own `agent.yaml`

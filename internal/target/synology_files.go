@@ -123,8 +123,17 @@ func formatUnknown(file, why string) Result {
 	return Result{protocol.CodeDeviceFormatUnknown, file + ": " + why}
 }
 
-// read returns a file below root; exists is false when it is not there. Any other failure to read is a form the
-// driver cannot use: the mount is missing or the container may not read it.
+// replaced reports whether rel is a mount of a single file that the device has since replaced or removed: the mount
+// still shows the old content, and only a new start of the container mounts the new file (ADR-0271). The path is
+// looked up again rather than the open file asked: in a mounted folder a file replaced while it is read is current
+// under its name.
+func (f *synologyFiles) replaced(rel string) bool {
+	fi, err := os.Stat(filepath.Join(f.root, filepath.FromSlash(rel)))
+	return err == nil && unlinked(fi)
+}
+
+// read returns a file below root; exists is false when it is not there, or no longer is on the device (replaced).
+// Any other failure to read is a form the driver cannot use: the mount is missing or the container may not read it.
 func (f *synologyFiles) read(rel string) (data []byte, mod time.Time, exists bool, res Result) {
 	path := filepath.Join(f.root, filepath.FromSlash(rel))
 	fh, err := os.Open(path)
@@ -145,6 +154,8 @@ func (f *synologyFiles) read(rel string) (data []byte, mod time.Time, exists boo
 		return nil, time.Time{}, false, formatUnknown(rel, err.Error())
 	case len(data) > maxDeviceFile:
 		return nil, time.Time{}, false, formatUnknown(rel, "larger than the driver reads")
+	case f.replaced(rel):
+		return nil, time.Time{}, false, Result{}
 	}
 	return data, fi.ModTime(), true, Result{}
 }
@@ -155,6 +166,8 @@ func (f *synologyFiles) installed() (string, Result) {
 	switch {
 	case !res.OK():
 		return "", res
+	case !exists && f.replaced(dsmVersionFile):
+		return "", formatUnknown(dsmVersionFile, "replaced on the device since the container started - restart the container")
 	case !exists:
 		return "", formatUnknown(dsmVersionFile, "missing - is it mounted?")
 	}

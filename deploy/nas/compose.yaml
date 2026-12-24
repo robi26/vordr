@@ -17,7 +17,7 @@ services:
     volumes:
       - ./agent.yaml:/etc/vordr/agent.yaml:ro
       - state:/var/lib/vordr    # identity, journal, the binary the agent updates
-      - /etc.defaults/VERSION:/host/etc.defaults/VERSION:ro
+      - /etc.defaults/VERSION:/host/etc.defaults/VERSION:ro   # a single file: replaced by DSM, it needs a restart
       - /var/update/check_result:/host/var/update/check_result:ro
       - /usr/syno/etc/update.conf:/host/usr/syno/etc/update.conf:ro
       - /var/cache/synopkg/notification:/host/var/cache/synopkg/notification:ro

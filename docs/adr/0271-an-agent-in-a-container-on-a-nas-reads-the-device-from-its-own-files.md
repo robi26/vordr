@@ -72,8 +72,11 @@ Chosen: **option 1**, driver `synology-dsm-files`.
   * The system partitions DSM spreads over every slot miss a member for each empty slot. They do not count as
     degraded; only arrays that hold a volume do.
   * Folders are mounted, not files, where DSM replaces a file by a new one: a mount of the file would keep showing the
-    old one. The version file is the exception, because its folder holds DSM's whole configuration. The package
-    center's lists live in a memory file system that DSM fills anew after each start: `/run/synopkg` is mounted, not
+    old one. The version file and the update setting are the exceptions, because their folders hold DSM's
+    configuration. The driver sees when such a file was replaced: the mounted one no longer has a name in its file
+    system (link count 0). It then counts as missing: a replaced version file is `device_format_unknown` and says
+    that the container needs a restart, which mounts the new file; without the update setting its fact is left out.
+    The package center's lists live in a memory file system that DSM fills anew after each start: `/run/synopkg` is mounted, not
     the list folder below it.
   * Where DSM has decided, the instance takes that: the full list's upgrades and DSM's update check. From the daily
     file it takes only a version that differs from the installed one, so a package updated since that check is not
@@ -136,8 +139,11 @@ Not chosen:
   ordered that way could be offered wrongly. The full list, where it decides, is DSM's own comparison.
 * Bad, because the list of installed packages is a cache any caller of DSM rewrites with the fields it wants; the
   full one, with DSM's own decision, lasts only until the next such call.
-* Bad, because a small DSM update without a reboot may leave the mounted version file at the old version until the
-  container restarts. That is to be confirmed at such an update.
+* Bad, because a DSM update without a reboot that replaces the version file ends the check until the container
+  restarts. Whether DSM replaces the file or writes into it is to be confirmed at such an update; written into, the
+  mount shows the new version at once.
+* Bad, because a replaced file that DSM keeps under another name (moved aside, or a second hard link) still has a
+  name: the old version is then reported until the container restarts.
 * Bad, because the container runs as uid 0. Without capabilities that gives it no more than the mounted files and its
   network, but an escape from the container would be root on the NAS.
 * Neutral: DSM updates are still installed in DSM, by hand or by its own setting.
@@ -149,7 +155,7 @@ Not chosen:
   update setting, the list missing and stale, a list without upgrades, the source lists deciding over a partial or
   older list and not over a newer full one, versions compared and not, a source list without versions, disks normal
   and not, arrays degraded and complete with the system partitions of
-  empty slots, an unknown key, a missing file and a stale check.
+  empty slots, an unknown key, a missing file, a stale check, and a mounted file the device replaced.
 * `internal/policy`: `check-config` accepts the instance with `root` and volumes, and refuses install, config backup,
   reboot, apps, a `systemd` or `docker` health check, an address and credentials for this driver.
 * By hand on a device, before a release that changes the parsers: the updates the package center shows are the ones

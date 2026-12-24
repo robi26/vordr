@@ -390,6 +390,9 @@ NAS ändern oder über diese Dateien hinaus lesen würde: Installation, Neustart
 oder Zugangsdaten, Apps, andere Gesundheitsprüfungen als http, Installationen von Images. Was die Dateien ergeben und
 was nicht: Design [Stellvertreter](../design/proxy-agent.de.md#41-agentyaml-einer-instanz).
 
+Nach einem DSM-Update ohne Neustart kann die Instanz `device_format_unknown` mit «replaced on the device since the
+container started» melden. `docker compose restart agent`, im Ordner des Projekts, hängt die neue Versionsdatei ein.
+
 ## Agent-Releases signieren
 
 Agenten aktualisieren sich nur mit einem Release, das der Betreiber-Schlüssel aus ihrer eigenen `agent.yaml` signiert

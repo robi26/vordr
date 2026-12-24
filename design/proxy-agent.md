@@ -174,7 +174,9 @@ health:
   | `/proc/mdstat` (the kernel's) | `raid_degraded` when a data array misses a member; the system partitions, spread over every slot, do not count |
 
   The driver compares no versions; an offer is what DSM offers. A file in an unknown form ends the check with
-  `device_format_unknown` and the file's name. DSM's check older than `stale_hours`, or one that did not reach the
+  `device_format_unknown` and the file's name. So does a version file that DSM replaced since the container started:
+  the mount of the single file still shows the old version, and a restart of the container mounts the new one; a
+  replaced `update.conf` only leaves its fact out. DSM's check older than `stale_hours`, or one that did not reach the
   update server, is `device_check_stale`. The package center's list is a cache of the last query of it, with the fields
   that caller asked for; only the package center's own window asks for the upgrades (then every package has
   `available_operation`). Where it has none, or is older than the source lists, the source lists decide: per installed

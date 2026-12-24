@@ -178,7 +178,9 @@ health:
   | `/proc/mdstat` (das des Kernels) | `raid_degraded`, wenn einem Datenverbund ein Mitglied fehlt; die Systempartitionen über alle Schächte zählen nicht |
 
   Der Treiber vergleicht keine Versionen; ein Angebot ist, was DSM anbietet. Eine Datei in unbekannter Form beendet die
-  Prüfung mit `device_format_unknown` und dem Namen der Datei. DSMs Prüfung älter als `stale_hours`, oder eine, die den
+  Prüfung mit `device_format_unknown` und dem Namen der Datei. Ebenso eine Versionsdatei, die DSM seit dem Start des
+  Containers ersetzt hat: Die eingehängte einzelne Datei zeigt noch die alte Version, und ein Neustart des Containers
+  hängt die neue ein; bei einer ersetzten `update.conf` fehlt nur ihr Fakt. DSMs Prüfung älter als `stale_hours`, oder eine, die den
   Update-Server nicht erreichte, ist `device_check_stale`. Die Liste des Paketzentrums ist ein Zwischenspeicher der
   letzten Abfrage, mit den Feldern, die jener Aufrufer wollte; nur das Fenster des Paketzentrums fragt nach den Upgrades
   (dann hat jedes Paket `available_operation`). Wo sie keine hat oder älter als die Quellenlisten ist, entscheiden die
